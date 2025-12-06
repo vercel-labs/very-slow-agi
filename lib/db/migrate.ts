@@ -12,6 +12,11 @@ const runMigrate = async () => {
     throw new Error('POSTGRES_URL is not defined');
   }
 
+  if (process.env.POSTGRES_URL.includes('localhost') || process.env.POSTGRES_URL.includes('dummy')) {
+    console.log('⏭️  Skipping migrations for local/dummy database');
+    process.exit(0);
+  }
+
   const connection = postgres(process.env.POSTGRES_URL, { max: 1 });
   const db = drizzle(connection);
 

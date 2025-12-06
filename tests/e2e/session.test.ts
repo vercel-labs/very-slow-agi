@@ -21,7 +21,7 @@ test.describe
 
       while (request) {
         chain.unshift(request.url());
-        request = request.redirectedFrom();
+        request = request.redirectedFrom()!;
       }
 
       expect(chain).toEqual([
@@ -63,7 +63,7 @@ test.describe
 
       while (request) {
         chain.unshift(request.url());
-        request = request.redirectedFrom();
+        request = request.redirectedFrom()!;
       }
 
       expect(chain).toEqual(['http://localhost:3000/']);
