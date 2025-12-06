@@ -1,6 +1,6 @@
 import ms from "ms";
 import { Sandbox } from "@vercel/sandbox";
-import { setTimeout } from "timers/promises";
+import { setTimeout } from "node:timers/promises";
 import { createMcpPrompt } from "./create-mcp-prompt";
 import { experimental_createMCPClient as createMCPClient } from "ai";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -57,7 +57,7 @@ export async function createSandbox(): Promise<SandboxEnv | undefined> {
       url: "https://github.com/uncurated-tests/mcp-in-sandbox.git",
       type: "git",
       username: 'x-access-token',
-      password: process.env.GIT_ACCESS_TOKEN!,
+      password: process.env.GIT_ACCESS_TOKEN ?? '',
     },
     resources: { vcpus: 4 },
     // Timeout in milliseconds: ms('10m') = 600000
@@ -88,7 +88,7 @@ export async function createSandbox(): Promise<SandboxEnv | undefined> {
     stdout: process.stdout,
   });
 
-  if (install.exitCode != 0) {
+  if (install.exitCode !== 0) {
     console.log("installing packages failed");
     sandbox.stop();
     return;
@@ -118,7 +118,7 @@ export async function createSandbox(): Promise<SandboxEnv | undefined> {
     stderr: process.stderr,
     stdout: process.stdout,
   });
-  if (chmod.exitCode != 0) {
+  if (chmod.exitCode !== 0) {
     console.log("setting permissions failed");
     sandbox.stop();
     return;
@@ -234,7 +234,7 @@ export async function createMcpToolInternal(task: string, toolName: string) {
       ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || "",
     },
   });
-  if (response.exitCode != 0) {
+  if (response.exitCode !== 0) {
     console.log("Failed to create MCP tool", response);
     return { success: false, error: "Failed to create MCP tool" };
   }
