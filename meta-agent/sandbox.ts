@@ -1,6 +1,6 @@
 import ms from "ms";
 import { Sandbox } from "@vercel/sandbox";
-import { setTimeout } from "timers/promises";
+import { setTimeout } from "node:timers/promises";
 import { createMcpPrompt } from "./create-mcp-prompt";
 import { experimental_createMCPClient as createMCPClient } from "ai";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -88,7 +88,7 @@ export async function createSandbox(): Promise<SandboxEnv | undefined> {
     stdout: process.stdout,
   });
 
-  if (install.exitCode != 0) {
+  if (install.exitCode !== 0) {
     console.log("installing packages failed");
     sandbox.stop();
     return;
@@ -118,7 +118,7 @@ export async function createSandbox(): Promise<SandboxEnv | undefined> {
     stderr: process.stderr,
     stdout: process.stdout,
   });
-  if (chmod.exitCode != 0) {
+  if (chmod.exitCode !== 0) {
     console.log("setting permissions failed");
     sandbox.stop();
     return;
@@ -213,7 +213,7 @@ export async function getCurrentMcpTools(
   const url = await env.getUrl();
   const mcpClient = await createMcpClient(`${url}/mcp`);
   const tools = await mcpClient.tools();
-  delete tools.echo;
+  (tools as any).echo = undefined;
   console.log("Tools", tools);
   return tools;
 }
@@ -234,7 +234,7 @@ export async function createMcpToolInternal(task: string, toolName: string) {
       ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || "",
     },
   });
-  if (response.exitCode != 0) {
+  if (response.exitCode !== 0) {
     console.log("Failed to create MCP tool", response);
     return { success: false, error: "Failed to create MCP tool" };
   }
